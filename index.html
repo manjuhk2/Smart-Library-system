@@ -1,0 +1,746 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Smart Library — Admin &amp; Reader Portal</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="bg"><span></span><span></span><span></span></div>
+<div class="container">
+
+  <header>
+    <div class="logo">
+      <div class="ico">📚</div>
+      <div>
+        <h1>Smart Library</h1>
+        <p id="headerSubtitle">Intelligent book circulation &amp; reader portal</p>
+      </div>
+    </div>
+    <div class="head-actions" id="headActions">
+      <button class="btn ghost" id="themeBtn" type="button">🌙 Theme</button>
+    </div>
+  </header>
+
+  <!-- ==================== AUTH / LOGIN PORTAL ==================== -->
+  <section id="authView" class="auth-wrap">
+    <div class="auth-hero panel">
+      <div class="auth-badge">✨ Smart Circulation &amp; Unique Library QR Connect</div>
+      <h2>Welcome to Smart Library</h2>
+      <p class="muted">Connect to any library using its <b>Unique Library Code</b> or <b>QR Code</b>. Readers can sign in to <b>borrow books</b> directly from that library, get <b>2-day before due reminders</b>, and inspect their full borrow history &amp; fines. Admins can manage books, circulation, and generate library &amp; book QR codes.</p>
+      <div class="connected-lib-box" id="authConnectedLibBox"></div>
+      <div class="feature-list">
+        <div class="feature-item"><span>📖</span><div><b>Reader Portal</b><small>Track borrowed books, due dates, and full history</small></div></div>
+        <div class="feature-item"><span>⏰</span><div><b>2-Day Due Alerts</b><small>Automatic alerts 2 days prior to due date &amp; overdue warnings</small></div></div>
+        <div class="feature-item"><span>💰</span><div><b>Fine Ledger</b><small>Clear breakdown of current &amp; past fines (₹2/day)</small></div></div>
+        <div class="feature-item"><span>🛡️</span><div><b>Admin Control</b><small>Book inventory, issue/return tracking &amp; stored reader details</small></div></div>
+      </div>
+    </div>
+
+    <div class="auth-card panel">
+      <div class="auth-tabs auth-tabs-4" role="tablist">
+        <button type="button" class="auth-tab active" data-auth-tab="readerLogin">🎓 Reader</button>
+        <button type="button" class="auth-tab" data-auth-tab="readerRegister">📝 Register</button>
+        <button type="button" class="auth-tab" data-auth-tab="donateSell">🎁 Donate/Sell</button>
+        <button type="button" class="auth-tab" data-auth-tab="adminLogin">🛡️ Admin</button>
+      </div>
+
+      <!-- Reader Login Form -->
+      <form id="readerLoginForm" class="auth-form">
+        <div class="field">
+          <label for="rlIdentifier">Reader ID, Email, or Full Name</label>
+          <input id="rlIdentifier" placeholder="e.g. RDR-103 or Rahul M or rahul@library.edu" required>
+        </div>
+        <div class="field">
+          <label for="rlPin">Reader PIN / Password</label>
+          <input id="rlPin" type="password" placeholder="Default demo PIN: 1234" required>
+        </div>
+        <button class="btn full" type="submit">Enter Reader Portal →</button>
+        <div class="demo-box">
+          <span class="demo-lbl">Quick Demo Readers (PIN: <code>1234</code>):</span>
+          <div class="demo-pills" id="demoReaderPills"></div>
+        </div>
+      </form>
+
+      <!-- Reader Register Form -->
+      <form id="readerRegisterForm" class="auth-form hidden">
+        <div class="field">
+          <label for="rrName">Full Name</label>
+          <input id="rrName" placeholder="e.g. Sneha Verma" required>
+        </div>
+        <div class="row">
+          <div class="field">
+            <label for="rrEmail">Email Address</label>
+            <input id="rrEmail" type="email" placeholder="sneha@library.edu" required>
+          </div>
+          <div class="field">
+            <label for="rrPhone">Phone Number</label>
+            <input id="rrPhone" placeholder="9876543210" required>
+          </div>
+        </div>
+        <div class="row">
+          <div class="field">
+            <label for="rrAddress">Department / Address</label>
+            <input id="rrAddress" placeholder="IT Dept, Block D" required>
+          </div>
+          <div class="field">
+            <label for="rrPin">Create PIN (min 4 chars)</label>
+            <input id="rrPin" type="password" minlength="4" placeholder="e.g. 1234" required>
+          </div>
+        </div>
+        <button class="btn ok full" type="submit">Create Reader Account &amp; Sign In</button>
+      </form>
+
+      <!-- Donate or Sell Book (Public / Connected Library Portal) -->
+      <form id="donateSellAuthForm" class="auth-form hidden">
+        <div class="info" id="dsAuthLibBanner" style="margin-bottom:12px"></div>
+        <div class="row">
+          <div class="field">
+            <label for="dsType">Offer Type</label>
+            <select id="dsType">
+              <option value="donate">🎁 Donate Book (Free)</option>
+              <option value="sell">💰 Sell Book to Library</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="dsCondition">Book Condition</label>
+            <select id="dsCondition">
+              <option value="Like New">Like New</option>
+              <option value="Good" selected>Good</option>
+              <option value="Fair">Fair</option>
+              <option value="Used">Used</option>
+            </select>
+          </div>
+        </div>
+        <div class="row">
+          <div class="field"><label for="dsTitle">Book Title</label><input id="dsTitle" placeholder="e.g. Designing Data-Intensive Applications" required></div>
+          <div class="field"><label for="dsAuthor">Author</label><input id="dsAuthor" placeholder="e.g. Martin Kleppmann" required></div>
+        </div>
+        <div class="row">
+          <div class="field">
+            <label for="dsCategory">Category</label>
+            <select id="dsCategory"><option>Technology</option><option>Science</option><option>Fiction</option><option>History</option><option>Self-Help</option><option>Business</option><option>Other</option></select>
+          </div>
+          <div class="field">
+            <label for="dsPrice" id="dsPriceLabel">Estimated Value (₹)</label>
+            <input id="dsPrice" type="number" min="0" value="0" required>
+          </div>
+        </div>
+        <div class="row">
+          <div class="field"><label for="dsIsbn">ISBN / Edition (optional)</label><input id="dsIsbn" placeholder="e.g. 978-1449373320"></div>
+          <div class="field"><label for="dsName">Your Full Name</label><input id="dsName" placeholder="e.g. Ananya R" required></div>
+        </div>
+        <div class="row">
+          <div class="field"><label for="dsEmail">Your Email</label><input id="dsEmail" type="email" placeholder="ananya@example.com" required></div>
+          <div class="field"><label for="dsPhone">Your Phone</label><input id="dsPhone" placeholder="9876543210" required></div>
+        </div>
+        <div class="row">
+          <div class="field"><label for="dsAddress">Address / Dept</label><input id="dsAddress" placeholder="City / Dept" required></div>
+          <div class="field"><label for="dsNote">Notes (optional)</label><input id="dsNote" placeholder="Hardcover, no markings"></div>
+        </div>
+        <button class="btn ok full" type="submit">🎁 Submit Book to Connected Library</button>
+        <div id="dsAuthSuccessBox" class="info hidden" style="margin-top:12px;margin-bottom:0"></div>
+      </form>
+
+      <!-- Admin Login Form -->
+      <form id="adminLoginForm" class="auth-form hidden">
+        <div class="field">
+          <label for="alUser">Admin Username</label>
+          <input id="alUser" placeholder="admin" required>
+        </div>
+        <div class="field">
+          <label for="alPass">Admin Password</label>
+          <input id="alPass" type="password" placeholder="••••••••" required>
+        </div>
+        <button class="btn full" type="submit">Sign In as Admin →</button>
+        <div class="demo-box">
+          <span class="demo-lbl">Default Admin: <code>admin</code> / <code>admin123</code></span>
+          <button type="button" class="btn ghost sm" id="fillDemoAdminBtn">Use Demo Admin</button>
+        </div>
+      </form>
+    </div>
+  </section>
+
+  <!-- ==================== ADMIN DASHBOARD ==================== -->
+  <main id="adminView" class="hidden">
+    <nav class="portal-nav" id="adminNav">
+      <button type="button" class="nav-pill active" data-admin-tab="books">📚 Books &amp; Circulation</button>
+      <button type="button" class="nav-pill" data-admin-tab="requests">📩 Requests &amp; Alerts <span class="pill-count hidden" id="adminReqBadge">0</span></button>
+      <button type="button" class="nav-pill" data-admin-tab="offers">🎁 Donations &amp; Sales <span class="pill-count hidden" id="adminOfferBadge">0</span></button>
+      <button type="button" class="nav-pill" data-admin-tab="history">📜 Borrow &amp; Return History</button>
+      <button type="button" class="nav-pill" data-admin-tab="readers">👥 Readers &amp; Stored Details</button>
+      <button type="button" class="nav-pill" data-admin-tab="library">📱 Library Code &amp; QR</button>
+    </nav>
+
+    <!-- Admin Tab: Books -->
+    <div id="adminTabBooks">
+      <section class="stats" id="stats"></section>
+
+      <section class="grid2">
+        <div class="panel">
+          <h3>📊 Books by Category</h3>
+          <div id="chart"></div>
+        </div>
+        <div class="panel">
+          <h3>🔔 Smart Alerts (2-Day Due &amp; Overdue)</h3>
+          <div class="alerts" id="alerts"></div>
+        </div>
+      </section>
+
+      <section class="toolbar">
+        <div class="search"><input id="search" placeholder="Search by title, author, reader name, ID or category..."></div>
+        <select id="sort">
+          <option value="name">Sort: Title (A–Z)</option>
+          <option value="author">Sort: Author</option>
+          <option value="priceHigh">Price: High → Low</option>
+          <option value="priceLow">Price: Low → High</option>
+          <option value="due">Due date (soonest)</option>
+        </select>
+      </section>
+      <div class="chips" id="chips" style="margin-bottom:20px"></div>
+
+      <section class="books" id="books"></section>
+    </div>
+
+    <!-- Admin Tab: Borrow Requests & Notifications -->
+    <div id="adminTabRequests" class="hidden">
+      <div class="grid2">
+        <div class="panel">
+          <div class="panel-head">
+            <h3>📩 Reader Book Requests</h3>
+            <select id="adminReqFilter" class="compact-input">
+              <option value="pending">Pending Approval</option>
+              <option value="all">All Requests</option>
+              <option value="approved">Approved</option>
+              <option value="rejected">Rejected</option>
+            </select>
+          </div>
+          <div id="adminRequestsList" class="notif-list"></div>
+        </div>
+        <div class="panel">
+          <div class="panel-head">
+            <h3>🔔 Admin Notifications</h3>
+            <button type="button" class="btn ghost sm" id="adminMarkNotifsReadBtn">✓ Mark All Read</button>
+          </div>
+          <div id="adminNotificationsList" class="notif-list"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Admin Tab: Donations & Sales Offers -->
+    <div id="adminTabOffers" class="hidden">
+      <div class="panel">
+        <div class="panel-head">
+          <h3>🎁 Book Donations &amp; Sell Offers to Library</h3>
+          <div class="head-actions">
+            <select id="adminOfferFilter" class="compact-input">
+              <option value="pending">Pending Review</option>
+              <option value="all">All Offers</option>
+              <option value="donate">Donations Only</option>
+              <option value="sell">Sell Offers Only</option>
+              <option value="accepted">Accepted &amp; Added</option>
+              <option value="rejected">Declined</option>
+            </select>
+          </div>
+        </div>
+        <div id="adminOffersList" class="notif-list"></div>
+      </div>
+    </div>
+
+    <!-- Admin Tab: Circulation History -->
+    <div id="adminTabHistory" class="hidden">
+      <section class="stats" id="adminHistoryStats"></section>
+      <div class="panel">
+        <div class="panel-head">
+          <h3>📜 Complete Borrowed &amp; Returned Details Ledger</h3>
+          <div class="head-actions">
+            <input id="historySearch" class="compact-input" placeholder="Search book, reader, ID...">
+            <select id="historyFilter" class="compact-input">
+              <option value="all">All Transactions</option>
+              <option value="borrowed">Currently Borrowed</option>
+              <option value="dueSoon">Due ≤ 2 Days</option>
+              <option value="overdue">Overdue</option>
+              <option value="returned">Returned (Given Back)</option>
+              <option value="withFine">With Fines</option>
+              <option value="unpaidFine">Unpaid Fines</option>
+            </select>
+            <button type="button" class="btn ghost sm" id="exportHistoryBtn">⬇ Export History CSV</button>
+          </div>
+        </div>
+        <div class="table-wrap">
+          <table class="data-table" id="adminHistoryTable">
+            <thead>
+              <tr>
+                <th>Loan ID</th>
+                <th>Book Details</th>
+                <th>Reader &amp; Contact</th>
+                <th>Borrowed Date</th>
+                <th>Due Date</th>
+                <th>Returned Date</th>
+                <th>Status</th>
+                <th>Fine Details</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody id="adminHistoryBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- Admin Tab: Readers -->
+    <div id="adminTabReaders" class="hidden">
+      <div class="panel">
+        <div class="panel-head">
+          <h3>👥 Registered Readers &amp; Stored Details</h3>
+          <div class="head-actions">
+            <input id="readerSearch" class="compact-input" placeholder="Search reader name, ID, email, phone...">
+            <button type="button" class="btn sm" id="addReaderBtn">＋ Add Reader</button>
+          </div>
+        </div>
+        <div class="readers-grid" id="adminReadersGrid"></div>
+      </div>
+    </div>
+
+    <!-- Admin Tab: Library Code & QR -->
+    <div id="adminTabLibrary" class="hidden">
+      <div class="grid2">
+        <div class="panel">
+          <h3>📱 Connected Library Unique Code &amp; QR</h3>
+          <div class="qr-showcase" id="adminQrShowcase"></div>
+        </div>
+        <div class="panel">
+          <h3>🏛️ Create New Library Branch</h3>
+          <form id="createLibraryForm">
+            <div class="field">
+              <label for="newLibName">Library Name</label>
+              <input id="newLibName" placeholder="e.g. City Central Science Library" required>
+            </div>
+            <div class="row">
+              <div class="field">
+                <label for="newLibAdminUser">Admin Username</label>
+                <input id="newLibAdminUser" value="admin" required>
+              </div>
+              <div class="field">
+                <label for="newLibAdminPass">Admin Password</label>
+                <input id="newLibAdminPass" type="password" value="admin123" minlength="4" required>
+              </div>
+            </div>
+            <div class="info">A unique Library Code (e.g. <code>LIB-XXXX-XX</code>) and scannable QR Code will be generated automatically for this library.</div>
+            <button type="submit" class="btn ok full">＋ Generate Library &amp; Unique QR Code</button>
+          </form>
+        </div>
+      </div>
+      <div class="panel" style="margin-top:18px">
+        <div class="panel-head">
+          <h3>🌐 All Libraries &amp; Unique Codes</h3>
+          <button type="button" class="btn ghost sm" id="openConnectFromAdminBtn">🔗 Connect via Code / Scan QR</button>
+        </div>
+        <div class="readers-grid" id="allLibrariesGrid"></div>
+      </div>
+    </div>
+    <!-- Reader Tab: Donate / Sell Books -->
+    <div id="readerTabDonate" class="hidden">
+      <div class="grid2">
+        <div class="panel">
+          <h3>🎁 Donate or Sell Your Book to <span id="rdLibTitle">Library</span></h3>
+          <form id="readerOfferForm">
+            <div class="info" id="rdLibInfo"></div>
+            <div class="row">
+              <div class="field">
+                <label for="roType">Offer Type</label>
+                <select id="roType">
+                  <option value="donate">🎁 Donate Book (Free)</option>
+                  <option value="sell">💰 Sell Book to Library</option>
+                </select>
+              </div>
+              <div class="field">
+                <label for="roCondition">Book Condition</label>
+                <select id="roCondition">
+                  <option value="Like New">Like New</option>
+                  <option value="Good" selected>Good</option>
+                  <option value="Fair">Fair</option>
+                  <option value="Used">Used</option>
+                </select>
+              </div>
+            </div>
+            <div class="row">
+              <div class="field"><label for="roTitle">Book Title</label><input id="roTitle" required placeholder="Book name"></div>
+              <div class="field"><label for="roAuthor">Author</label><input id="roAuthor" required placeholder="Author name"></div>
+            </div>
+            <div class="row">
+              <div class="field">
+                <label for="roCategory">Category</label>
+                <select id="roCategory"><option>Technology</option><option>Science</option><option>Fiction</option><option>History</option><option>Self-Help</option><option>Business</option><option>Other</option></select>
+              </div>
+              <div class="field">
+                <label for="roPrice" id="roPriceLabel">Estimated Value (₹)</label>
+                <input id="roPrice" type="number" min="0" value="0" required>
+              </div>
+            </div>
+            <div class="row">
+              <div class="field"><label for="roIsbn">ISBN / Edition (optional)</label><input id="roIsbn" placeholder="e.g. 2nd Ed / ISBN"></div>
+              <div class="field"><label for="roNote">Notes (optional)</label><input id="roNote" placeholder="Condition details, pickup notes"></div>
+            </div>
+            <button type="submit" class="btn ok full">🎁 Submit Book Offer to Connected Library</button>
+          </form>
+        </div>
+        <div class="panel">
+          <h3>📋 My Donate &amp; Sell Submissions</h3>
+          <div id="readerOffersList" class="notif-list"></div>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <!-- ==================== READER PORTAL ==================== -->
+  <main id="readerView" class="hidden">
+    <div id="readerDueBanner"></div>
+
+    <section class="stats" id="readerStats"></section>
+
+    <nav class="portal-nav" id="readerNav">
+      <button type="button" class="nav-pill active" data-reader-tab="borrowed">📖 Currently Borrowed</button>
+      <button type="button" class="nav-pill" data-reader-tab="history">🕒 Borrowed History &amp; Fines</button>
+      <button type="button" class="nav-pill" data-reader-tab="notifications">🔔 Notifications <span class="pill-count hidden" id="notifTabBadge">0</span></button>
+      <button type="button" class="nav-pill" data-reader-tab="profile">👤 My Stored Details</button>
+      <button type="button" class="nav-pill" data-reader-tab="catalog">📚 Browse &amp; Request Books</button>
+      <button type="button" class="nav-pill" data-reader-tab="donate">🎁 Donate / Sell Books</button>
+    </nav>
+
+    <!-- Reader Tab: Currently Borrowed -->
+    <div id="readerTabBorrowed">
+      <section class="books" id="readerBorrowedList"></section>
+    </div>
+
+    <!-- Reader Tab: Borrowed History & Fines -->
+    <div id="readerTabHistory" class="hidden">
+      <div class="panel" style="margin-bottom:18px" id="readerFineSummaryPanel"></div>
+      <div class="panel">
+        <div class="panel-head">
+          <h3>🕒 All Borrowed &amp; Returned Records</h3>
+          <select id="readerHistoryFilter" class="compact-input">
+            <option value="all">All Borrowed Books</option>
+            <option value="borrowed">Currently Borrowed</option>
+            <option value="returned">Returned</option>
+            <option value="fined">Had Fine / Pending Fine</option>
+          </select>
+        </div>
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Loan ID</th>
+                <th>Book</th>
+                <th>Category &amp; Price</th>
+                <th>Borrowed Date</th>
+                <th>Due Date</th>
+                <th>Given (Returned) Date</th>
+                <th>Status</th>
+                <th>Fine &amp; Status</th>
+              </tr>
+            </thead>
+            <tbody id="readerHistoryBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- Reader Tab: Notifications -->
+    <div id="readerTabNotifications" class="hidden">
+      <div class="panel">
+        <div class="panel-head">
+          <h3>🔔 Notification Center (2-Day Due Reminders &amp; Alerts)</h3>
+          <div class="head-actions">
+            <button type="button" class="btn ghost sm" id="enableBrowserNotifBtn">🔔 Enable Desktop Alerts</button>
+            <button type="button" class="btn ghost sm" id="markAllReadBtn">✓ Mark All Read</button>
+          </div>
+        </div>
+        <div id="readerNotificationsList" class="notif-list"></div>
+      </div>
+    </div>
+
+    <!-- Reader Tab: Stored Profile Details -->
+    <div id="readerTabProfile" class="hidden">
+      <div class="grid2">
+        <div class="panel">
+          <h3>👤 My Stored Profile Details</h3>
+          <form id="readerProfileForm">
+            <div class="row">
+              <div class="field"><label>Reader ID</label><input id="rpCode" readonly></div>
+              <div class="field"><label>Member Since</label><input id="rpCreated" readonly></div>
+            </div>
+            <div class="field"><label>Full Name</label><input id="rpName" required></div>
+            <div class="row">
+              <div class="field"><label>Email Address</label><input id="rpEmail" type="email" required></div>
+              <div class="field"><label>Phone Number</label><input id="rpPhone" required></div>
+            </div>
+            <div class="row">
+              <div class="field"><label>Department / Address</label><input id="rpAddress" required></div>
+              <div class="field"><label>New PIN (leave blank to keep current)</label><input id="rpPin" type="password" minlength="4" placeholder="••••"></div>
+            </div>
+            <div class="foot" style="display:flex;justify-content:flex-end">
+              <button type="submit" class="btn ok">Save My Details</button>
+            </div>
+          </form>
+        </div>
+        <div class="panel">
+          <h3>📋 Account &amp; Fine Standing</h3>
+          <div id="readerStandingInfo"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Reader Tab: Browse & Request Catalog -->
+    <div id="readerTabCatalog" class="hidden">
+      <div class="info" id="readerCatalogLibBanner"></div>
+      <div id="readerRequestsPanel" class="panel hidden" style="margin-bottom:18px">
+        <h3>📩 My Book Requests</h3>
+        <div id="readerRequestsList" class="notif-list"></div>
+      </div>
+      <section class="toolbar">
+        <div class="search"><input id="readerCatalogSearch" placeholder="Search library catalog by title, author or category..."></div>
+      </section>
+      <section class="books" id="readerCatalogList"></section>
+    </div>
+    <!-- Reader Tab: Donate / Sell Books -->
+    <div id="readerTabDonate" class="hidden">
+      <div class="grid2">
+        <div class="panel">
+          <h3>🎁 Donate or Sell Your Book to <span id="rdLibTitle">Library</span></h3>
+          <form id="readerOfferForm">
+            <div class="info" id="rdLibInfo"></div>
+            <div class="row">
+              <div class="field">
+                <label for="roType">Offer Type</label>
+                <select id="roType">
+                  <option value="donate">🎁 Donate Book (Free)</option>
+                  <option value="sell">💰 Sell Book to Library</option>
+                </select>
+              </div>
+              <div class="field">
+                <label for="roCondition">Book Condition</label>
+                <select id="roCondition">
+                  <option value="Like New">Like New</option>
+                  <option value="Good" selected>Good</option>
+                  <option value="Fair">Fair</option>
+                  <option value="Used">Used</option>
+                </select>
+              </div>
+            </div>
+            <div class="row">
+              <div class="field"><label for="roTitle">Book Title</label><input id="roTitle" required placeholder="Book name"></div>
+              <div class="field"><label for="roAuthor">Author</label><input id="roAuthor" required placeholder="Author name"></div>
+            </div>
+            <div class="row">
+              <div class="field">
+                <label for="roCategory">Category</label>
+                <select id="roCategory"><option>Technology</option><option>Science</option><option>Fiction</option><option>History</option><option>Self-Help</option><option>Business</option><option>Other</option></select>
+              </div>
+              <div class="field">
+                <label for="roPrice" id="roPriceLabel">Estimated Value (₹)</label>
+                <input id="roPrice" type="number" min="0" value="0" required>
+              </div>
+            </div>
+            <div class="row">
+              <div class="field"><label for="roIsbn">ISBN / Edition (optional)</label><input id="roIsbn" placeholder="e.g. 2nd Ed / ISBN"></div>
+              <div class="field"><label for="roNote">Notes (optional)</label><input id="roNote" placeholder="Condition details, pickup notes"></div>
+            </div>
+            <button type="submit" class="btn ok full">🎁 Submit Book Offer to Connected Library</button>
+          </form>
+        </div>
+        <div class="panel">
+          <h3>📋 My Donate &amp; Sell Submissions</h3>
+          <div id="readerOffersList" class="notif-list"></div>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <footer>Smart Library © 2026 · Late fine ₹2/day · 2-day due reminders · All borrowed, return &amp; reader details stored locally</footer>
+</div>
+
+<!-- ==================== MODALS ==================== -->
+
+<!-- Add / Edit Book modal -->
+<div class="modal-bg" id="bookModal">
+  <form class="modal" id="bookForm">
+    <h2 id="bookTitle">Add Book</h2>
+    <div class="field"><label>Book name</label><input id="fName" required></div>
+    <div class="field"><label>Author</label><input id="fAuthor" required></div>
+    <div class="row">
+      <div class="field"><label>Price (₹)</label><input id="fPrice" type="number" min="0" required></div>
+      <div class="field"><label>Category</label>
+        <select id="fCat"><option>Technology</option><option>Science</option><option>Fiction</option><option>History</option><option>Self-Help</option><option>Business</option><option>Other</option></select>
+      </div>
+    </div>
+    <div class="foot"><button type="button" class="btn ghost" data-close>Cancel</button><button class="btn">Save</button></div>
+  </form>
+</div>
+
+<!-- Issue Book modal -->
+<div class="modal-bg" id="issueModal">
+  <form class="modal" id="issueForm">
+    <h2>Issue Book</h2>
+    <div class="info" id="issueInfo"></div>
+    <div class="field">
+      <label for="iReaderSelect">Select Registered Reader</label>
+      <select id="iReaderSelect"></select>
+    </div>
+    <div id="newReaderFields" class="sub-box hidden">
+      <div class="field"><label>New Reader Full Name</label><input id="iMember" placeholder="Full name"></div>
+      <div class="row">
+        <div class="field"><label>Email</label><input id="iEmail" type="email" placeholder="reader@library.edu"></div>
+        <div class="field"><label>Phone</label><input id="iPhone" placeholder="Phone number"></div>
+      </div>
+      <div class="row">
+        <div class="field"><label>Department / Address</label><input id="iAddress" placeholder="Dept / Address"></div>
+        <div class="field"><label>Portal PIN</label><input id="iPin" value="1234" minlength="4"></div>
+      </div>
+    </div>
+    <div class="row">
+      <div class="field"><label>Distribution (issue) date</label><input id="iDate" type="date" required></div>
+      <div class="field"><label>Loan period (days)</label><input id="iDays" type="number" min="1" max="60" value="14" required></div>
+    </div>
+    <div class="info" id="dueInfo"></div>
+    <div class="foot"><button type="button" class="btn ghost" data-close>Cancel</button><button class="btn ok">Issue Book</button></div>
+  </form>
+</div>
+
+<!-- Return Book & Fine Settlement modal -->
+<div class="modal-bg" id="returnModal">
+  <form class="modal" id="returnForm">
+    <h2>Return Book &amp; Store Details</h2>
+    <div class="info" id="returnInfo"></div>
+    <div class="row">
+      <div class="field"><label>Return (Given) Date</label><input id="rDate" type="date" required></div>
+      <div class="field"><label>Fine Status</label>
+        <select id="rFineStatus">
+          <option value="paid">Fine Collected / Paid</option>
+          <option value="pending">Keep Fine Pending</option>
+        </select>
+      </div>
+    </div>
+    <div class="field"><label>Return Notes / Condition (stored in history)</label><input id="rNotes" placeholder="e.g. Good condition, returned on desk"></div>
+    <div class="info" id="returnFinePreview"></div>
+    <div class="foot"><button type="button" class="btn ghost" data-close>Cancel</button><button class="btn ok">Confirm Return</button></div>
+  </form>
+</div>
+
+<!-- Add / Edit Reader modal -->
+<div class="modal-bg" id="readerModal">
+  <form class="modal" id="readerForm">
+    <h2 id="readerModalTitle">Add Reader</h2>
+    <div class="field"><label>Full Name</label><input id="rmName" required></div>
+    <div class="row">
+      <div class="field"><label>Email</label><input id="rmEmail" type="email" required></div>
+      <div class="field"><label>Phone</label><input id="rmPhone" required></div>
+    </div>
+    <div class="row">
+      <div class="field"><label>Department / Address</label><input id="rmAddress" required></div>
+      <div class="field"><label>Portal PIN</label><input id="rmPin" value="1234" minlength="4" required></div>
+    </div>
+    <div class="foot"><button type="button" class="btn ghost" data-close>Cancel</button><button class="btn ok">Save Reader</button></div>
+  </form>
+</div>
+
+<!-- Admin Settings modal -->
+<div class="modal-bg" id="adminSettingsModal">
+  <form class="modal" id="adminSettingsForm">
+    <h2>⚙️ Library &amp; Admin Settings</h2>
+    <div class="field"><label for="asLibName">Library Name</label><input id="asLibName" required></div>
+    <div class="field"><label for="asUser">Admin Username</label><input id="asUser" required></div>
+    <div class="field"><label for="asPass">New Admin Password (leave blank to keep current)</label><input id="asPass" type="password" minlength="4" placeholder="••••••"></div>
+    <div class="info">All books, readers, borrow history, fines, and notifications are stored persistently in your browser's localStorage.</div>
+    <div class="foot" style="justify-content:space-between">
+      <button type="button" class="btn bad sm" id="resetDemoBtn">Reset Demo Data</button>
+      <div style="display:flex;gap:10px">
+        <button type="button" class="btn ghost" data-close>Cancel</button>
+        <button class="btn">Save Settings</button>
+      </div>
+    </div>
+  </form>
+</div>
+
+<!-- Connect to Library via Code or QR modal -->
+<div class="modal-bg" id="connectLibraryModal">
+  <div class="modal">
+    <h2>🔗 Connect to Library via Code or QR</h2>
+    <form id="connectCodeForm">
+      <div class="field">
+        <label for="connectCodeInput">Enter Unique Library Code or Paste QR Link</label>
+        <div class="input-action-row">
+          <input id="connectCodeInput" placeholder="e.g. LIB-4829-SL or ?lib=LIB-4829-SL" required>
+          <button type="submit" class="btn ok sm">Connect</button>
+        </div>
+      </div>
+    </form>
+
+    <div class="sub-box">
+      <div class="panel-head" style="margin-bottom:10px">
+        <b style="font-size:13px">📷 Scan QR Code</b>
+        <div class="head-actions">
+          <button type="button" class="btn ghost sm" id="startQrCamBtn">Start Camera</button>
+          <button type="button" class="btn ghost sm hidden" id="stopQrCamBtn">Stop Camera</button>
+          <label class="btn ghost sm" style="cursor:pointer">
+            Upload QR Image
+            <input type="file" id="uploadQrFile" accept="image/*" class="hidden">
+          </label>
+        </div>
+      </div>
+      <div id="qrCamWrap" class="qr-cam-wrap hidden">
+        <video id="qrVideo" autoplay playsinline muted></video>
+        <div class="qr-scan-hint">Point camera at a Library QR or Book Borrow QR code</div>
+      </div>
+      <div id="qrScanStatus" class="muted" style="font-size:12px">Scan a Library QR code with your camera, upload a QR image, or pick a library below.</div>
+    </div>
+
+    <div class="field" style="margin-bottom:0">
+      <label>Available Libraries (Quick Connect)</label>
+      <div id="connectLibraryQuickList" class="quick-lib-list"></div>
+    </div>
+    <div class="foot"><button type="button" class="btn ghost" data-close>Close</button></div>
+  </div>
+</div>
+
+<!-- QR Code Viewer modal -->
+<div class="modal-bg" id="qrModal">
+  <div class="modal" style="text-align:center">
+    <h2 id="qrModalTitle">Library QR Code</h2>
+    <p id="qrModalSubtitle" class="muted" style="font-size:13px;margin-bottom:14px"></p>
+    <div id="qrModalCanvas" class="qr-frame"></div>
+    <div class="code-pill" id="qrModalCodeText"></div>
+    <div class="info" id="qrModalUrlText" style="word-break:break-all;text-align:left;font-size:12px"></div>
+    <div class="foot" style="justify-content:center;flex-wrap:wrap">
+      <button type="button" class="btn ghost sm" id="qrCopyCodeBtn">Copy Code</button>
+      <button type="button" class="btn ghost sm" id="qrCopyLinkBtn">Copy QR Link</button>
+      <button type="button" class="btn ok sm" id="qrDownloadBtn">⬇ Download QR SVG</button>
+      <button type="button" class="btn ghost sm" data-close>Close</button>
+    </div>
+  </div>
+</div>
+
+<!-- Reader Request Book modal -->
+<div class="modal-bg" id="borrowModal">
+  <form class="modal" id="borrowForm">
+    <h2>📩 Request Book from Library</h2>
+    <div class="info" id="borrowBookInfo"></div>
+    <div id="borrowOverdueWarn" class="alert over hidden"></div>
+    <div class="row">
+      <div class="field"><label>Request Date</label><input id="bDate" type="date" readonly></div>
+      <div class="field"><label for="bDays">Requested Loan Period (days)</label><input id="bDays" type="number" min="1" max="60" value="14" required></div>
+    </div>
+    <div class="field"><label for="bNote">Message to Admin (optional)</label><input id="bNote" placeholder="e.g. Need for exam prep, will collect today"></div>
+    <div class="info" id="borrowDuePreview"></div>
+    <div class="foot"><button type="button" class="btn ghost" data-close>Cancel</button><button type="submit" class="btn ok">Send Request to Admin</button></div>
+  </form>
+</div>
+
+<div id="toasts"></div>
+
+<script src="qr.js"></script>
+<script src="script.js"></script>
+</body>
+</html>
